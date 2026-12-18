@@ -125,6 +125,17 @@ try {
         /^>=(\d+\.\d+\.\d+) <2$/u
     )?.[1];
     assert.ok(minimumOxlintVersion, "Expected an explicit Oxlint peer minimum");
+    /**
+     * Pair it with the oldest oxlint-tsgolint the peer range allows. The
+     * repository's own tests cover the newest versions through devDependencies.
+     */
+    const minimumTsgolintVersion = packageJson.peerDependencies[
+        "oxlint-tsgolint"
+    ].match(/^>=(\d+\.\d+\.\d+) <8$/u)?.[1];
+    assert.ok(
+        minimumTsgolintVersion,
+        "Expected an explicit oxlint-tsgolint peer minimum"
+    );
 
     runPnpm(
         [
@@ -133,7 +144,7 @@ try {
             tarballPath,
             `oxfmt@${packageJson.devDependencies.oxfmt}`,
             `oxlint@${minimumOxlintVersion}`,
-            `oxlint-tsgolint@${packageJson.devDependencies["oxlint-tsgolint"]}`,
+            `oxlint-tsgolint@${minimumTsgolintVersion}`,
             `oxlint-tailwindcss@${packageJson.devDependencies["oxlint-tailwindcss"]}`,
             `tailwindcss@${packageJson.devDependencies.tailwindcss}`,
         ],
@@ -164,6 +175,46 @@ try {
     const invalidOutput = `${invalidResult.stdout}${invalidResult.stderr}`;
     assert.notEqual(invalidResult.status, 0, invalidOutput);
     assert.match(invalidOutput, /no-var/u);
+
+    // The `tests/**` override allows loosely typed mocks there and only there.
+    assertCommandSucceeded(
+        spawnPnpm(
+            [
+                "exec",
+                "oxlint",
+                "-c",
+                "oxlint.base.config.ts",
+                "tests/loose-mock.ts",
+            ],
+            projectDirectory
+        )
+    );
+    copyFileSync(
+        join(projectDirectory, "tests", "loose-mock.ts"),
+        join(projectDirectory, "loose-mock.ts")
+    );
+    const looseResult = spawnPnpm(
+        ["exec", "oxlint", "-c", "oxlint.base.config.ts", "loose-mock.ts"],
+        projectDirectory
+    );
+    const looseOutput = `${looseResult.stdout}${looseResult.stderr}`;
+    assert.notEqual(looseResult.status, 0, looseOutput);
+    assert.match(looseOutput, /no-unsafe-/u);
+
+    // Parent-relative imports are an error inside src/ (and tests/).
+    const parentResult = spawnPnpm(
+        [
+            "exec",
+            "oxlint",
+            "-c",
+            "oxlint.base.config.ts",
+            "src/parent-import.ts",
+        ],
+        projectDirectory
+    );
+    const parentOutput = `${parentResult.stdout}${parentResult.stderr}`;
+    assert.notEqual(parentResult.status, 0, parentOutput);
+    assert.match(parentOutput, /no-relative-parent-imports/u);
 
     // Exercise the documented consumer composition with the actual Tailwind plugin.
     assertCommandSucceeded(

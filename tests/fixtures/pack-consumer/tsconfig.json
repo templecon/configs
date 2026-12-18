@@ -6,5 +6,5 @@
         "noEmit": true,
         "types": []
     },
-    "include": ["*.ts", "*.tsx", "scripts/**/*.ts"]
+    "include": ["*.ts", "*.tsx", "scripts/**/*.ts", "tests/**/*.ts"]
 }

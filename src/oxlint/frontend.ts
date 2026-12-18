@@ -68,7 +68,8 @@ export function createFrontendOxlintConfig(
     if (
         typeof entryPointOrOptions !== "string" &&
         (typeof entryPointOrOptions !== "object" ||
-            entryPointOrOptions === null)
+            entryPointOrOptions === null ||
+            Array.isArray(entryPointOrOptions))
     ) {
         throw new TypeError(
             "createFrontendOxlintConfig expects an options object. " +
@@ -82,13 +83,17 @@ export function createFrontendOxlintConfig(
             ? { entryPoint: entryPointOrOptions }
             : entryPointOrOptions.tailwind;
 
+    // Only an omitted option disables Tailwind; any other value must be valid,
+    // so a malformed option fails loudly instead of silently skipping the rules.
     if (
-        tailwind &&
-        (typeof tailwind.entryPoint !== "string" ||
+        tailwind !== undefined &&
+        (typeof tailwind !== "object" ||
+            tailwind === null ||
+            typeof tailwind.entryPoint !== "string" ||
             tailwind.entryPoint.trim().length === 0)
     ) {
         throw new TypeError(
-            "Tailwind entryPoint must be a nonempty CSS file path."
+            "Tailwind entryPoint must be a nonempty CSS file path. Omit `tailwind` to disable Tailwind linting."
         );
     }
 
