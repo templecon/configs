@@ -1,6 +1,6 @@
 {
     "name": "@concertypin/config",
-    "version": "0.5.0",
+    "version": "0.5.1",
     "description": "Shared Oxlint and Oxfmt configuration presets for Templecon TypeScript templates <3",
     "type": "module",
     "license": "MIT",
@@ -38,7 +38,7 @@
     "scripts": {
         "build": "tsdown",
         "lint": "oxlint -c oxlint.config.ts .",
-        "test": "pnpm run build && node --test tests/base.test.js",
+        "test": "pnpm run build && node --test tests/presets.test.js tests/oxlint-canary.test.js",
         "pack:check": "pnpm run build && node tests/pack-check.ts"
     },
     "engines": {
@@ -48,19 +48,19 @@
         "access": "public"
     },
     "devDependencies": {
-        "@types/node": "^26.6.4",
-        "oxfmt": "^0.72.0",
-        "oxlint": "^1.87.0",
-        "oxlint-tailwindcss": "1.14.0",
-        "oxlint-tsgolint": "7.0.2003",
-        "tailwindcss": "4.3.3",
-        "tsdown": "^0.23.0",
+        "@types/node": "^26.6.12",
+        "oxfmt": "^0.82.0",
+        "oxlint": "^1.97.0",
+        "oxlint-tailwindcss": "1.17.3",
+        "oxlint-tsgolint": "^7.0.2009",
+        "tailwindcss": "4.3.5",
+        "tsdown": "^0.23.10",
         "typescript": "^6.0.3"
     },
     "peerDependencies": {
         "oxfmt": ">=0.62.0 <1",
         "oxlint": ">=1.87.0 <2",
-        "oxlint-tsgolint": "7.0.2003"
+        "oxlint-tsgolint": ">=7.0.2003 <8"
     },
     "packageManager": "pnpm@12.9.1",
     "peerDependenciesMeta": {
