@@ -49,9 +49,9 @@
     },
     "devDependencies": {
         "@types/node": "^26.6.12",
-        "oxfmt": "^0.82.0",
+        "oxfmt": "^0.84.0",
         "oxlint": "^1.97.0",
-        "oxlint-tailwindcss": "1.17.3",
+        "oxlint-tailwindcss": "1.17.4",
         "oxlint-tsgolint": "^7.0.2009",
         "tailwindcss": "4.3.5",
         "tsdown": "^0.23.10",
