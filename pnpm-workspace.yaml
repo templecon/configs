@@ -1,0 +1,4 @@
+# Only the package itself. Without this, recursive commands (Dependabot runs
+# `pnpm update -r`) also pick up the package.json files in tests/fixtures.
+packages:
+  - "."
